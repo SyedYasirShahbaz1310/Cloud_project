@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Cloud Monitor | Cloud Attendance Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Cloud PaaS Architecture &amp; Health Monitor</h1>
+        <p class="page-subtitle">Live runtime telemetry, health probe testing, and Render PaaS vs. Team responsibilities.</p>
+    </div>
+    <div class="header-actions">
+        <button type="button" class="btn btn-primary" onclick="runHealthProbe()">Run Live /health Probe</button>
+        <form method="post" action="{{ url_for('demo_reset') }}"
+              onsubmit="return confirm('Reset all tables back to the default demo dataset?');">
+            <button type="submit" class="btn btn-secondary">Reset Demo Data</button>
+        </form>
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Hosting Platform</div>
+        <div class="kpi-value" style="font-size:1.35rem;">{{ cloud_env.platform }}</div>
+        <div class="kpi-note">Service: {{ cloud_env.service_name }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Database Health</div>
+        <div class="kpi-value" style="font-size:1.35rem;">{{ "Healthy" if db_ok else "Error" }}</div>
+        <div class="kpi-note">SQLite3 ({{ db_msg }})</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Instance Uptime</div>
+        <div class="kpi-value" style="font-size:1.35rem;">{{ uptime_seconds }}s</div>
+        <div class="kpi-note">Started: {{ started_at }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Runtime Stack</div>
+        <div class="kpi-value" style="font-size:1.35rem;">Python {{ cloud_env.python_version }}</div>
+        <div class="kpi-note">Flask {{ cloud_env.flask_version }} &bull; Gunicorn WSGI</div>
+    </div>
+</section>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Live Health &amp; Telemetry Probe</h2>
+        <span class="kpi-note">Render Health Check Path: <code class="mono">/health</code></span>
+    </div>
+    <div class="card-body">
+        <pre id="health-probe-output" class="code-box">Click "Run Live /health Probe" above to inspect live JSON responses from /health?format=json and /api/status.</pre>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">PaaS Shared Responsibility Model (Render vs. Development Team)</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Layer / Component</th>
+                    <th>Managed By</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Physical Servers, Networking &amp; TLS/HTTPS</td>
+                    <td><span class="badge badge-info">Render (PaaS)</span></td>
+                    <td>Provisions cloud VMs, load balancing, automated HTTPS certificates, and `.onrender.com` DNS.</td>
+                </tr>
+                <tr>
+                    <td>OS, Python Runtime &amp; Build Pipeline</td>
+                    <td><span class="badge badge-info">Render (PaaS)</span></td>
+                    <td>Runs `pip install -r requirements.txt` and starts `gunicorn app:app` automatically on GitHub push.</td>
+                </tr>
+                <tr>
+                    <td>Logging, Metrics &amp; Health Restarts</td>
+                    <td><span class="badge badge-info">Render (PaaS)</span></td>
+                    <td>Streams stdout logs, monitors `/health`, and auto-restarts crashed workers.</td>
+                </tr>
+                <tr>
+                    <td>Application Code, Routes &amp; UI</td>
+                    <td><span class="badge badge-success">Project Team</span></td>
+                    <td>Develops Flask endpoints, Jinja2 templates, validation logic, and `/health` readiness check.</td>
+                </tr>
+                <tr>
+                    <td>Data Schema, Security &amp; Git Commits</td>
+                    <td><span class="badge badge-success">Project Team</span></td>
+                    <td>Maintains SQLite schema, parameterized queries, `.gitignore` rules, and secret management via `.env`/env vars.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

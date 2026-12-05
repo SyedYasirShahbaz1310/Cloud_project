@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Cloud Attendance Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Attendance Dashboard</h1>
+        <p class="page-subtitle">Real-time student attendance tracking, eligibility alerts, and cloud PaaS telemetry.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('attendance') }}" class="btn btn-primary">+ Mark Attendance</a>
+        <a href="{{ url_for('export_csv', type='summary') }}" class="btn btn-secondary">Export CSV</a>
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Enrolled Students</div>
+        <div class="kpi-value">{{ total_students }}</div>
+        <div class="kpi-note">Across {{ total_courses }} active course(s)</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Overall Attendance</div>
+        <div class="kpi-value">{{ avg_attendance }}%</div>
+        <div class="kpi-note">Minimum required threshold: 75%</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">At-Risk Students</div>
+        <div class="kpi-value">{{ at_risk_students | length }}</div>
+        <div class="kpi-note">Below 75% eligibility threshold</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Total Logged Records</div>
+        <div class="kpi-value">{{ total_records }}</div>
+        <div class="kpi-note">Marked today ({{ today_iso }}): {{ today_marked }}</div>
+    </div>
+</section>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Course Attendance Overview</h2>
+            <a href="{{ url_for('courses_list') }}" class="btn btn-secondary btn-sm">Manage Courses</a>
+        </div>
+        <div class="table-wrap">
+            {% if courses %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Instructor</th>
+                        <th>Sessions</th>
+                        <th>Avg Rate</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in courses %}
+                    <tr>
+                        <td>
+                            <strong>{{ c.code }}</strong><br>
+                            <span class="kpi-note">{{ c.name }}</span>
+                        </td>
+                        <td>{{ c.instructor }}</td>
+                        <td>{{ c.session_count }}</td>
+                        <td>
+                            {% if c.percentage is not none %}
+                            <div class="progress-row">
+                                <div class="progress-track">
+                                    <div class="progress-fill {% if c.percentage >= 75 %}good{% elif c.percentage >= 65 %}warn{% else %}bad{% endif %}"
+                                         style="width: {{ c.percentage }}%;"></div>
+                                </div>
+                                <span>{{ c.percentage }}%</span>
+                            </div>
+                            {% else %}
+                            <span class="badge badge-neutral">No Sessions</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('attendance', course_id=c.id) }}" class="btn btn-primary btn-sm">Mark</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">No courses configured yet.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Attendance Shortage Alerts (&lt; 75%)</h2>
+            <a href="{{ url_for('students_list') }}" class="btn btn-secondary btn-sm">All Students</a>
+        </div>
+        <div class="table-wrap">
+            {% if at_risk_students %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Student</th>
+                        <th>Attendance</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in at_risk_students %}
+                    <tr>
+                        <td class="mono">{{ s.roll_no }}</td>
+                        <td><a href="{{ url_for('student_detail', student_id=s.id) }}">{{ s.full_name }}</a></td>
+                        <td>{{ s.percentage }}% ({{ s.attended }}/{{ s.effective_total }})</td>
+                        <td><span class="badge {{ s.badge_class }}">{{ s.label }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">All rated students currently meet the 75% attendance requirement.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Recent Class Sessions</h2>
+        <a href="{{ url_for('reports') }}" class="btn btn-secondary btn-sm">Full Logs &amp; Filters</a>
+    </div>
+    <div class="table-wrap">
+        {% if recent_sessions %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Course</th>
+                    <th>Present</th>
+                    <th>Late</th>
+                    <th>Absent</th>
+                    <th>Excused</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sess in recent_sessions %}
+                <tr>
+                    <td class="mono">{{ sess.attendance_date }}</td>
+                    <td><strong>{{ sess.course_code }}</strong> &mdash; {{ sess.course_name }}</td>
+                    <td><span class="badge badge-success">{{ sess.present_count }}</span></td>
+                    <td><span class="badge badge-info">{{ sess.late_count }}</span></td>
+                    <td><span class="badge badge-danger">{{ sess.absent_count }}</span></td>
+                    <td><span class="badge badge-warning">{{ sess.excused_count }}</span></td>
+                    <td>
+                        <a href="{{ url_for('attendance', course_id=sess.course_id, attendance_date=sess.attendance_date) }}"
+                           class="btn btn-secondary btn-sm">Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">No sessions recorded yet. Click "Mark Attendance" to record the first session.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

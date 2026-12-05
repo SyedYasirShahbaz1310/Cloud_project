@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance | Cloud Attendance Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Mark Daily Attendance</h1>
+        <p class="page-subtitle">Select a course and class date. Re-saving updates existing records cleanly without duplicates.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="get" action="{{ url_for('attendance') }}" class="form-grid">
+            <div class="form-group">
+                <label for="filter-course">Course</label>
+                <select id="filter-course" name="course_id" required>
+                    {% for c in courses %}
+                    <option value="{{ c.id }}" {% if c.id == selected_course_id %}selected{% endif %}>
+                        {{ c.code }} &mdash; {{ c.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="filter-date">Class Date</label>
+                <input id="filter-date" type="date" name="attendance_date" value="{{ attendance_date }}" required>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-secondary">Load Session</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if courses and students and selected_course %}
+<form method="post" action="{{ url_for('attendance') }}">
+    <input type="hidden" name="course_id" value="{{ selected_course.id }}">
+    <input type="hidden" name="attendance_date" value="{{ attendance_date }}">
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">{{ selected_course.code }}: {{ selected_course.name }} ({{ attendance_date }})</h2>
+                <span class="kpi-note">Instructor: {{ selected_course.instructor }} &bull; {{ students | length }} student(s)</span>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="markAllStatus('Present')">Mark All Present</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="markAllStatus('Absent')">Mark All Absent</button>
+                <button type="submit" class="btn btn-primary btn-sm">Save Attendance</button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Student Name</th>
+                        <th>Status</th>
+                        <th>Remarks (Optional)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    {% set prev = existing_map.get(s.id) %}
+                    {% set current_status = prev['status'] if prev else 'Present' %}
+                    {% set current_remarks = prev['remarks'] if prev else '' %}
+                    <tr>
+                        <td class="mono">{{ s.roll_no }}</td>
+                        <td>
+                            <a href="{{ url_for('student_detail', student_id=s.id) }}"><strong>{{ s.full_name }}</strong></a><br>
+                            <span class="kpi-note">{{ s.semester }}</span>
+                        </td>
+                        <td>
+                            <div class="status-group">
+                                {% for st in valid_statuses %}
+                                <span class="status-option">
+                                    <input type="radio"
+                                           id="st_{{ s.id }}_{{ st }}"
+                                           name="status_{{ s.id }}"
+                                           value="{{ st }}"
+                                           {% if current_status == st %}checked{% endif %}>
+                                    <label for="st_{{ s.id }}_{{ st }}">{{ st }}</label>
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td>
+                            <input type="text"
+                                   name="remarks_{{ s.id }}"
+                                   value="{{ current_remarks }}"
+                                   placeholder="e.g. Lab excused, arrived 10m late"
+                                   maxlength="200">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body" style="display:flex; justify-content:flex-end; border-top:1px solid var(--border);">
+            <button type="submit" class="btn btn-success">Save Attendance Sheet</button>
+        </div>
+    </div>
+</form>
+{% elif not courses %}
+<div class="card"><div class="empty-state">Please add a course first on the <a href="{{ url_for('courses_list') }}">Courses</a> page.</div></div>
+{% else %}
+<div class="card"><div class="empty-state">Please add students first on the <a href="{{ url_for('students_list') }}">Students</a> page.</div></div>
+{% endif %}
+{% endblock %}

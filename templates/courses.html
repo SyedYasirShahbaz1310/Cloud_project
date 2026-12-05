@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Courses | Cloud Attendance Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Courses Management</h1>
+        <p class="page-subtitle">Manage enrolled courses and launch daily attendance sheets per subject.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Add New Course</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{{ url_for('add_course') }}" class="form-grid">
+            <div class="form-group">
+                <label for="code">Course Code *</label>
+                <input id="code" type="text" name="code" placeholder="e.g. DS-410" required>
+            </div>
+            <div class="form-group">
+                <label for="name">Course Title *</label>
+                <input id="name" type="text" name="name" placeholder="e.g. Cloud Security" required>
+            </div>
+            <div class="form-group">
+                <label for="instructor">Instructor *</label>
+                <input id="instructor" type="text" name="instructor" placeholder="e.g. Laraib Noor" required>
+            </div>
+            <div class="form-group">
+                <label for="credits">Credit Hours</label>
+                <input id="credits" type="number" name="credits" value="3" min="1" max="6">
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">+ Add Course</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Active Courses ({{ courses | length }})</h2>
+    </div>
+    <div class="table-wrap">
+        {% if courses %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Course Title</th>
+                    <th>Instructor</th>
+                    <th>Credits</th>
+                    <th>Sessions</th>
+                    <th>Avg Rate</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in courses %}
+                <tr>
+                    <td class="mono"><strong>{{ c.code }}</strong></td>
+                    <td>{{ c.name }}</td>
+                    <td>{{ c.instructor }}</td>
+                    <td>{{ c.credits }}</td>
+                    <td>{{ c.session_count }}</td>
+                    <td>
+                        {% if c.percentage is not none %}
+                        <span class="badge {{ c.badge_class }}">{{ c.percentage }}%</span>
+                        {% else %}
+                        <span class="badge badge-neutral">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td style="display:flex; gap:6px;">
+                        <a href="{{ url_for('attendance', course_id=c.id) }}" class="btn btn-primary btn-sm">Mark Attendance</a>
+                        <form method="post" action="{{ url_for('delete_course', course_id=c.id) }}"
+                              onsubmit="return confirm('Delete course {{ c.code }} and all its attendance logs?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">No courses added yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

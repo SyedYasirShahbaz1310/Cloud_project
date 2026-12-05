@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }} | Cloud Attendance Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ student.full_name }} <span class="mono" style="font-size:1.1rem; color:var(--text-muted);">({{ student.roll_no }})</span></h1>
+        <p class="page-subtitle">{{ student.semester }} {% if student.email %}&bull; {{ student.email }}{% endif %}</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('students_list') }}" class="btn btn-secondary">&larr; Back to Students</a>
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Attendance Percentage</div>
+        <div class="kpi-value">
+            {% if student.percentage is not none %}{{ student.percentage }}%{% else %}N/A{% endif %}
+        </div>
+        <div class="kpi-note"><span class="badge {{ student.badge_class }}">{{ student.label }}</span></div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Present / Late</div>
+        <div class="kpi-value">{{ student.present + student.late }}</div>
+        <div class="kpi-note">{{ student.present }} Present, {{ student.late }} Late</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Absent</div>
+        <div class="kpi-value">{{ student.absent }}</div>
+        <div class="kpi-note">Out of {{ student.effective_total }} counted session(s)</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Excused</div>
+        <div class="kpi-value">{{ student.excused }}</div>
+        <div class="kpi-note">Excluded from absence penalty</div>
+    </div>
+</section>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Edit Student Details</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{{ url_for('edit_student', student_id=student.id) }}" class="form-grid">
+            <div class="form-group">
+                <label for="edit_name">Full Name</label>
+                <input id="edit_name" type="text" name="full_name" value="{{ student.full_name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="edit_email">Email</label>
+                <input id="edit_email" type="email" name="email" value="{{ student.email }}">
+            </div>
+            <div class="form-group">
+                <label for="edit_sem">Semester</label>
+                <input id="edit_sem" type="text" name="semester" value="{{ student.semester }}">
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">Update Profile</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Course-Wise Breakdown</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Instructor</th>
+                    <th>P / L / A / E</th>
+                    <th>Attendance %</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in per_course %}
+                <tr>
+                    <td><strong>{{ c.code }}</strong> &mdash; {{ c.name }}</td>
+                    <td>{{ c.instructor }}</td>
+                    <td class="mono">{{ c.present }} / {{ c.late }} / {{ c.absent }} / {{ c.excused }}</td>
+                    <td>{% if c.percentage is not none %}{{ c.percentage }}%{% else %}N/A{% endif %}</td>
+                    <td><span class="badge {{ c.badge_class }}">{{ c.label }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Session History</h2>
+    </div>
+    <div class="table-wrap">
+        {% if logs %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Course</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td class="mono">{{ log.attendance_date }}</td>
+                    <td><strong>{{ log.course_code }}</strong> &mdash; {{ log.course_name }}</td>
+                    <td>
+                        <span class="badge {% if log.status == 'Present' %}badge-success{% elif log.status == 'Late' %}badge-info{% elif log.status == 'Excused' %}badge-warning{% else %}badge-danger{% endif %}">
+                            {{ log.status }}
+                        </span>
+                    </td>
+                    <td>{{ log.remarks or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">No attendance records logged for this student yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

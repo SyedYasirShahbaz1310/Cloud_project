@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Reports &amp; CSV | Cloud Attendance Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Attendance Reports &amp; Logs</h1>
+        <p class="page-subtitle">Filter attendance logs by course, status, or date range and export CSV reports.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('export_csv', type='summary', course_id=selected_course_id or '') }}" class="btn btn-secondary">Export Summary CSV</a>
+        <a href="{{ url_for('export_csv', type='logs', course_id=selected_course_id or '') }}" class="btn btn-primary">Export Detailed Logs CSV</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="get" action="{{ url_for('reports') }}" class="form-grid">
+            <div class="form-group">
+                <label for="rep_course">Course</label>
+                <select id="rep_course" name="course_id">
+                    <option value="">All Courses</option>
+                    {% for c in courses %}
+                    <option value="{{ c.id }}" {% if selected_course_id == c.id %}selected{% endif %}>{{ c.code }} &mdash; {{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="rep_status">Status</label>
+                <select id="rep_status" name="status">
+                    <option value="">All Statuses</option>
+                    {% for st in valid_statuses %}
+                    <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="date_from">From Date</label>
+                <input id="date_from" type="date" name="date_from" value="{{ date_from }}">
+            </div>
+            <div class="form-group">
+                <label for="date_to">To Date</label>
+                <input id="date_to" type="date" name="date_to" value="{{ date_to }}">
+            </div>
+            <div class="form-group" style="display:flex; flex-direction:row; gap:8px;">
+                <button type="submit" class="btn btn-primary">Apply Filter</button>
+                <a href="{{ url_for('reports') }}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Filtered Attendance Logs ({{ logs | length }})</h2>
+    </div>
+    <div class="table-wrap">
+        {% if logs %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Course</th>
+                    <th>Roll No</th>
+                    <th>Student</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in logs %}
+                <tr>
+                    <td class="mono">{{ row.attendance_date }}</td>
+                    <td><strong>{{ row.course_code }}</strong> &mdash; {{ row.course_name }}</td>
+                    <td class="mono">{{ row.roll_no }}</td>
+                    <td><a href="{{ url_for('student_detail', student_id=row.student_id) }}">{{ row.full_name }}</a></td>
+                    <td>
+                        <span class="badge {% if row.status == 'Present' %}badge-success{% elif row.status == 'Late' %}badge-info{% elif row.status == 'Excused' %}badge-warning{% else %}badge-danger{% endif %}">
+                            {{ row.status }}
+                        </span>
+                    </td>
+                    <td>{{ row.remarks or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">No attendance records matched the selected filters.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

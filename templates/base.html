@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cloud Attendance Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a href="{{ url_for('dashboard') }}" class="brand">
+                <span class="brand-mark">CA</span>
+                <span>
+                    CloudAttend
+                    <span class="brand-sub">DS 7th &bull; Cloud Computing</span>
+                </span>
+            </a>
+
+            <nav class="nav-links" aria-label="Main Navigation">
+                <a href="{{ url_for('dashboard') }}"
+                   class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+                <a href="{{ url_for('attendance') }}"
+                   class="nav-link {% if request.endpoint == 'attendance' %}active{% endif %}">Mark Attendance</a>
+                <a href="{{ url_for('students_list') }}"
+                   class="nav-link {% if request.endpoint in ('students_list', 'student_detail') %}active{% endif %}">Students</a>
+                <a href="{{ url_for('courses_list') }}"
+                   class="nav-link {% if request.endpoint == 'courses_list' %}active{% endif %}">Courses</a>
+                <a href="{{ url_for('reports') }}"
+                   class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">Reports &amp; CSV</a>
+                <a href="{{ url_for('cloud_info') }}"
+                   class="nav-link {% if request.endpoint == 'cloud_info' %}active{% endif %}">Cloud Monitor</a>
+            </nav>
+
+            <span class="env-pill">{{ cloud_env.platform }}</span>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="alerts-stack">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}"
+                                 {% if category in ('success', 'info') %}data-auto-dismiss="true"{% endif %}>
+                                <span>{{ message }}</span>
+                                <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>Cloud Attendance Tracker</strong> v{{ app_version }} &bull;
+                Course: Cloud Computing (Instructor: Laraib Noor)
+            </div>
+            <div>
+                Runtime: Python {{ cloud_env.python_version }} / Flask {{ cloud_env.flask_version }} &bull;
+                <a href="{{ url_for('health') }}">/health</a> &bull;
+                <a href="{{ url_for('api_status') }}">/api/status</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -3,36 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Cloud Attendance Tracker{% endblock %}</title>
+    <title>{% block title %}CloudAttend | Cloud Attendance Tracker{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header class="topbar">
+    <header class="topbar" id="topbar">
         <div class="container topbar-inner">
             <a href="{{ url_for('dashboard') }}" class="brand">
-                <span class="brand-mark">CA</span>
+                <span class="brand-glyph" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <circle cx="9.5" cy="12" r="4.5"></circle>
+                        <circle cx="14.5" cy="12" r="4.5"></circle>
+                    </svg>
+                </span>
                 <span>
-                    CloudAttend
+                    cloudattend
                     <span class="brand-sub">DS 7th &bull; Cloud Computing</span>
                 </span>
             </a>
 
-            <nav class="nav-links" aria-label="Main Navigation">
+            <nav class="nav-pill-group" aria-label="Main Navigation">
                 <a href="{{ url_for('dashboard') }}"
                    class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
                 <a href="{{ url_for('attendance') }}"
-                   class="nav-link {% if request.endpoint == 'attendance' %}active{% endif %}">Mark Attendance</a>
+                   class="nav-link {% if request.endpoint == 'attendance' %}active{% endif %}">Attendance</a>
                 <a href="{{ url_for('students_list') }}"
                    class="nav-link {% if request.endpoint in ('students_list', 'student_detail') %}active{% endif %}">Students</a>
                 <a href="{{ url_for('courses_list') }}"
                    class="nav-link {% if request.endpoint == 'courses_list' %}active{% endif %}">Courses</a>
                 <a href="{{ url_for('reports') }}"
-                   class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">Reports &amp; CSV</a>
+                   class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">Reports</a>
                 <a href="{{ url_for('cloud_info') }}"
                    class="nav-link {% if request.endpoint == 'cloud_info' %}active{% endif %}">Cloud Monitor</a>
             </nav>
 
-            <span class="env-pill">{{ cloud_env.platform }}</span>
+            <div class="nav-actions">
+                <span class="env-pill">
+                    <span class="env-dot" aria-hidden="true"></span>
+                    {{ cloud_env.platform }}
+                </span>
+                <a href="{{ url_for('attendance') }}" class="nav-cta">+ Mark Attendance</a>
+            </div>
         </div>
     </header>
 
@@ -58,12 +72,16 @@
 
     <footer class="footer">
         <div class="container footer-inner">
-            <div>
-                <strong>Cloud Attendance Tracker</strong> v{{ app_version }} &bull;
-                Course: Cloud Computing (Instructor: Laraib Noor)
+            <div class="footer-links">
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('attendance') }}">Attendance</a>
+                <a href="{{ url_for('students_list') }}">Students</a>
+                <a href="{{ url_for('courses_list') }}">Courses</a>
+                <a href="{{ url_for('reports') }}">Reports &amp; CSV</a>
+                <a href="{{ url_for('cloud_info') }}">Cloud Monitor</a>
             </div>
             <div>
-                Runtime: Python {{ cloud_env.python_version }} / Flask {{ cloud_env.flask_version }} &bull;
+                CloudAttend v{{ app_version }} &bull; Python {{ cloud_env.python_version }} / Flask {{ cloud_env.flask_version }} &bull;
                 <a href="{{ url_for('health') }}">/health</a> &bull;
                 <a href="{{ url_for('api_status') }}">/api/status</a>
             </div>

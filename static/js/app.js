@@ -1,4 +1,4 @@
-/* Client-side progressive enhancement for Cloud Attendance Tracker */
+/* Smooth animations, scroll-reveal observer, and interactive helpers */
 
 function markAllStatus(targetStatus) {
     const radios = document.querySelectorAll('input[type="radio"][value="' + targetStatus + '"]');
@@ -33,7 +33,56 @@ async function runHealthProbe() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    // Auto-dismiss non-error flash alerts after 5 seconds
+    // 1. Adaptive floating navbar shadow on scroll
+    const topbar = document.getElementById("topbar");
+    if (topbar) {
+        const updateNavbar = () => {
+            if (window.scrollY > 12) {
+                topbar.classList.add("scrolled");
+            } else {
+                topbar.classList.remove("scrolled");
+            }
+        };
+        updateNavbar();
+        window.addEventListener("scroll", updateNavbar, { passive: true });
+    }
+
+    // 2. Smooth scroll-reveal + animated progress bars & trend chart
+    const revealTargets = document.querySelectorAll(".reveal");
+    const activateElement = (el) => {
+        el.classList.add("is-visible");
+        el.querySelectorAll("[data-width]").forEach((bar) => {
+            bar.style.width = bar.getAttribute("data-width") + "%";
+        });
+    };
+
+    if ("IntersectionObserver" in window && revealTargets.length > 0) {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        activateElement(entry.target);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.08, rootMargin: "0px 0px -20px 0px" }
+        );
+        revealTargets.forEach((el) => observer.observe(el));
+    } else {
+        revealTargets.forEach(activateElement);
+    }
+
+    // Also animate any progress bars outside .reveal blocks
+    requestAnimationFrame(() => {
+        document.querySelectorAll("[data-width]").forEach((bar) => {
+            if (!bar.closest(".reveal")) {
+                bar.style.width = bar.getAttribute("data-width") + "%";
+            }
+        });
+    });
+
+    // 3. Auto-dismiss non-error flash alerts
     document.querySelectorAll(".alert[data-auto-dismiss='true']").forEach((el) => {
         setTimeout(() => {
             el.style.display = "none";

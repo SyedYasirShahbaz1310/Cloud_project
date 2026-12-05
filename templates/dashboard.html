@@ -1,99 +1,194 @@
 {% extends "base.html" %}
-{% block title %}Dashboard | Cloud Attendance Tracker{% endblock %}
+{% block title %}Dashboard | CloudAttend{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<section class="hero-card reveal is-visible">
+    <div class="hero-glow-orb" aria-hidden="true"></div>
     <div>
-        <h1 class="page-title">Attendance Dashboard</h1>
-        <p class="page-subtitle">Real-time student attendance tracking, eligibility alerts, and cloud PaaS telemetry.</p>
+        <div class="hero-eyebrow">
+            <span>Cloud Computing &bull; Instructor: Laraib Noor</span>
+        </div>
+        <h1 class="hero-title">
+            Intelligent <strong>Cloud Attendance</strong> Tracking for Modern Courses
+        </h1>
+        <p class="hero-subtitle">
+            Monitor real-time student participation, detect below-75% eligibility risks early, and export instant reports across {{ total_courses }} active course(s).
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('attendance') }}" class="btn btn-violet">Mark Daily Attendance &rarr;</a>
+            <a href="{{ url_for('export_csv', type='summary') }}" class="btn btn-ghost-light">Export CSV Report</a>
+        </div>
     </div>
-    <div class="header-actions">
-        <a href="{{ url_for('attendance') }}" class="btn btn-primary">+ Mark Attendance</a>
-        <a href="{{ url_for('export_csv', type='summary') }}" class="btn btn-secondary">Export CSV</a>
-    </div>
-</div>
 
-<section class="kpi-grid">
-    <div class="kpi-card">
-        <div class="kpi-label">Enrolled Students</div>
-        <div class="kpi-value">{{ total_students }}</div>
-        <div class="kpi-note">Across {{ total_courses }} active course(s)</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-label">Overall Attendance</div>
-        <div class="kpi-value">{{ avg_attendance }}%</div>
-        <div class="kpi-note">Minimum required threshold: 75%</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-label">At-Risk Students</div>
-        <div class="kpi-value">{{ at_risk_students | length }}</div>
-        <div class="kpi-note">Below 75% eligibility threshold</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-label">Total Logged Records</div>
-        <div class="kpi-value">{{ total_records }}</div>
-        <div class="kpi-note">Marked today ({{ today_iso }}): {{ today_marked }}</div>
+    <div class="hero-visual" aria-hidden="true">
+        <svg class="hero-svg float-slow" viewBox="0 0 280 230" fill="none">
+            <circle cx="150" cy="115" r="82" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="4 6"/>
+            <ellipse cx="150" cy="115" rx="112" ry="38" transform="rotate(-18 150 115)" stroke="rgba(255,255,255,0.38)" stroke-width="1.8"/>
+            <rect x="34" y="42" width="126" height="86" rx="20" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.34)"/>
+            <rect x="52" y="64" width="66" height="9" rx="4.5" fill="rgba(255,255,255,0.85)"/>
+            <rect x="52" y="83" width="90" height="8" rx="4" fill="rgba(255,255,255,0.45)"/>
+            <rect x="52" y="99" width="54" height="8" rx="4" fill="rgba(255,255,255,0.32)"/>
+            <g class="float-delayed">
+                <rect x="132" y="106" width="122" height="82" rx="20" fill="#ffffff" fill-opacity="0.96"/>
+                <circle cx="158" cy="134" r="12" fill="#5B23E8"/>
+                <path d="M153 134l3.5 3.5 6.5-7" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="178" y="126" width="58" height="8" rx="4" fill="#111111"/>
+                <rect x="178" y="139" width="40" height="7" rx="3.5" fill="#8B8F9E"/>
+                <rect x="150" y="160" width="88" height="10" rx="5" fill="#DDD6FE"/>
+                <rect x="150" y="160" width="66" height="10" rx="5" fill="#5B23E8"/>
+            </g>
+        </svg>
     </div>
 </section>
 
-<div class="grid-2">
-    <div class="card">
-        <div class="card-header">
-            <h2 class="card-title">Course Attendance Overview</h2>
-            <a href="{{ url_for('courses_list') }}" class="btn btn-secondary btn-sm">Manage Courses</a>
+<section class="stagger-grid">
+    <div class="stagger-card reveal" style="--delay: 0ms;">
+        <div class="stagger-top">
+            <div class="stagger-eyebrow">Cohort Roster</div>
+            <h2 class="stagger-heading">Enrolled Students Directory</h2>
+            <p class="stagger-metric-sub">Active across {{ total_courses }} course(s) in DS 7th</p>
         </div>
-        <div class="table-wrap">
-            {% if courses %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Course</th>
-                        <th>Instructor</th>
-                        <th>Sessions</th>
-                        <th>Avg Rate</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for c in courses %}
-                    <tr>
-                        <td>
-                            <strong>{{ c.code }}</strong><br>
-                            <span class="kpi-note">{{ c.name }}</span>
-                        </td>
-                        <td>{{ c.instructor }}</td>
-                        <td>{{ c.session_count }}</td>
-                        <td>
-                            {% if c.percentage is not none %}
-                            <div class="progress-row">
-                                <div class="progress-track">
-                                    <div class="progress-fill {% if c.percentage >= 75 %}good{% elif c.percentage >= 65 %}warn{% else %}bad{% endif %}"
-                                         style="width: {{ c.percentage }}%;"></div>
-                                </div>
-                                <span>{{ c.percentage }}%</span>
-                            </div>
-                            {% else %}
-                            <span class="badge badge-neutral">No Sessions</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <a href="{{ url_for('attendance', course_id=c.id) }}" class="btn btn-primary btn-sm">Mark</a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-            <div class="empty-state">No courses configured yet.</div>
-            {% endif %}
-        </div>
+        <a href="{{ url_for('students_list') }}" class="stagger-tile tone-deep">
+            <div class="tile-header">
+                <span class="tile-title">Total Enrolled</span>
+                <span class="tile-live-val">{{ total_students }} Students</span>
+            </div>
+            <div class="tile-bottom">
+                <span class="tile-num">01</span>
+                <span class="tile-arrow">&rarr;</span>
+            </div>
+            <svg class="tile-art" viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="36" r="18" stroke="#ffffff" stroke-width="5"/>
+                <path d="M20 84c4-18 16-26 30-26s26 8 30 26" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+        </a>
     </div>
 
-    <div class="card">
-        <div class="card-header">
-            <h2 class="card-title">Attendance Shortage Alerts (&lt; 75%)</h2>
+    <div class="stagger-card elevated reveal" style="--delay: 90ms;">
+        <div class="stagger-top">
+            <div class="stagger-eyebrow">Attendance Rate</div>
+            <h2 class="stagger-heading">Overall Cohort Participation</h2>
+            <p class="stagger-metric-sub">Minimum exam eligibility threshold: 75%</p>
+        </div>
+        <a href="{{ url_for('attendance') }}" class="stagger-tile tone-main">
+            <div class="tile-header">
+                <span class="tile-title">Average Score</span>
+                <span class="tile-live-val">{{ avg_attendance }}%</span>
+            </div>
+            <div class="tile-bottom">
+                <span class="tile-num">02</span>
+                <span class="tile-arrow">&rarr;</span>
+            </div>
+            <svg class="tile-art" viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="32" stroke="#ffffff" stroke-width="6" stroke-dasharray="150 55"/>
+                <path d="M36 52l10 10 20-22" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </a>
+    </div>
+
+    <div class="stagger-card reveal" style="--delay: 180ms;">
+        <div class="stagger-top">
+            <div class="stagger-eyebrow">Session Activity</div>
+            <h2 class="stagger-heading">Centralized Attendance Logs</h2>
+            <p class="stagger-metric-sub">Marked today ({{ today_iso }}): {{ today_marked }}</p>
+        </div>
+        <a href="{{ url_for('reports') }}" class="stagger-tile tone-mid">
+            <div class="tile-header">
+                <span class="tile-title">Logged Records</span>
+                <span class="tile-live-val">{{ total_records }} Entries</span>
+            </div>
+            <div class="tile-bottom">
+                <span class="tile-num">03</span>
+                <span class="tile-arrow">&rarr;</span>
+            </div>
+            <svg class="tile-art" viewBox="0 0 100 100" fill="none">
+                <rect x="16" y="24" width="68" height="52" rx="12" stroke="#ffffff" stroke-width="5"/>
+                <path d="M22 32l28 22 28-22" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </a>
+    </div>
+</section>
+
+<div class="section-head reveal">
+    <div>
+        <h2 class="section-title">Advanced Analytics &amp; Course Overview</h2>
+        <p class="section-subtitle">Live course attendance breakdown alongside automated shortage detection.</p>
+    </div>
+    <a href="{{ url_for('courses_list') }}" class="btn btn-secondary btn-sm">Manage Courses &rarr;</a>
+</div>
+
+<section class="bento-grid-2">
+    <div class="bento-panel reveal" style="--delay: 40ms;">
+        <div class="bento-panel-head">
+            <h3 class="bento-panel-title">Course Attendance Rates</h3>
+            <span class="badge badge-info">{{ courses | length }} Courses</span>
+        </div>
+
+        {% if courses %}
+        <div class="demo-bars">
+            {% for c in courses %}
+            <div class="demo-bar-item">
+                <div class="demo-bar-meta">
+                    <div>
+                        <strong>{{ c.code }}</strong> &mdash; {{ c.name }}
+                        <div class="kpi-note">{{ c.instructor }} &bull; {{ c.session_count }} session(s)</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        {% if c.percentage is not none %}
+                        <strong>{{ c.percentage }}%</strong>
+                        {% else %}
+                        <span class="badge badge-neutral">No Sessions</span>
+                        {% endif %}
+                        <a href="{{ url_for('attendance', course_id=c.id) }}" class="btn btn-secondary btn-sm">Mark</a>
+                    </div>
+                </div>
+                <div class="pill-track">
+                    <div class="pill-fill" data-width="{{ c.percentage if c.percentage is not none else 0 }}"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">No courses configured yet.</div>
+        {% endif %}
+    </div>
+
+    <div class="bento-panel reveal" style="--delay: 120ms;">
+        <div class="bento-panel-head">
+            <h3 class="bento-panel-title">Performance &amp; Shortage Alerts</h3>
             <a href="{{ url_for('students_list') }}" class="btn btn-secondary btn-sm">All Students</a>
         </div>
+
+        <div class="kpi-duo">
+            <div class="kpi-tile soft">
+                <span class="kpi-tile-label">Attended Today</span>
+                <span class="kpi-tile-num">{{ today_attended }}/{{ today_marked }}</span>
+            </div>
+            <div class="kpi-tile solid">
+                <span class="kpi-tile-label">Below 75% Threshold</span>
+                <span class="kpi-tile-num">{{ at_risk_students | length }}</span>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <div class="bento-panel-head" style="margin-bottom: 10px;">
+                <span class="kpi-label">Recent Session Trend</span>
+                <span class="badge badge-success">{{ avg_attendance }}% Avg</span>
+            </div>
+            <svg class="trend-svg" viewBox="0 0 420 110" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                    <linearGradient id="violetArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#5B23E8" stop-opacity="0.22"/>
+                        <stop offset="100%" stop-color="#5B23E8" stop-opacity="0.0"/>
+                    </linearGradient>
+                </defs>
+                <path class="trend-area" d="M10,74 C70,58 105,82 165,46 C225,14 275,62 335,34 C370,18 395,28 410,22 L410,108 L10,108 Z" fill="url(#violetArea)"/>
+                <path class="trend-path" d="M10,74 C70,58 105,82 165,46 C225,14 275,62 335,34 C370,18 395,28 410,22"/>
+                <circle cx="165" cy="46" r="5" fill="#111111" stroke="#ffffff" stroke-width="2"/>
+                <circle cx="335" cy="34" r="5" fill="#5B23E8" stroke="#ffffff" stroke-width="2"/>
+            </svg>
+        </div>
+
         <div class="table-wrap">
             {% if at_risk_students %}
             <table>
@@ -101,7 +196,7 @@
                     <tr>
                         <th>Roll No</th>
                         <th>Student</th>
-                        <th>Attendance</th>
+                        <th>Rate</th>
                         <th>Status</th>
                     </tr>
                 </thead>
@@ -121,9 +216,9 @@
             {% endif %}
         </div>
     </div>
-</div>
+</section>
 
-<div class="card">
+<div class="card reveal">
     <div class="card-header">
         <h2 class="card-title">Recent Class Sessions</h2>
         <a href="{{ url_for('reports') }}" class="btn btn-secondary btn-sm">Full Logs &amp; Filters</a>
@@ -164,4 +259,15 @@
         {% endif %}
     </div>
 </div>
+
+<section class="cta-banner reveal">
+    <div>
+        <h2>Ready to log today&rsquo;s attendance or inspect cloud health?</h2>
+        <p>Every session syncs with live student percentages, CSV exports, and the /health monitor.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('attendance') }}" class="btn btn-primary">Mark Attendance &rarr;</a>
+        <a href="{{ url_for('cloud_info') }}" class="btn btn-ghost-light">Open Cloud Monitor</a>
+    </div>
+</section>
 {% endblock %}

@@ -12,7 +12,7 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card reveal is-visible">
     <div class="card-header">
         <h2 class="card-title">Add New Student</h2>
     </div>
@@ -41,7 +41,7 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card reveal">
     <div class="card-header">
         <h2 class="card-title">Student Roster ({{ students | length }})</h2>
         <form method="get" action="{{ url_for('students_list') }}" style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -87,7 +87,7 @@
                         <div class="progress-row">
                             <div class="progress-track">
                                 <div class="progress-fill {% if s.percentage >= 75 %}good{% elif s.percentage >= 65 %}warn{% else %}bad{% endif %}"
-                                     style="width: {{ s.percentage }}%;"></div>
+                                     data-width="{{ s.percentage }}" style="width: 0%;"></div>
                             </div>
                             <span>{{ s.percentage }}%</span>
                         </div>

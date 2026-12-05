@@ -9,7 +9,7 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card reveal is-visible">
     <div class="card-body">
         <form method="get" action="{{ url_for('attendance') }}" class="form-grid">
             <div class="form-group">
@@ -38,7 +38,7 @@
     <input type="hidden" name="course_id" value="{{ selected_course.id }}">
     <input type="hidden" name="attendance_date" value="{{ attendance_date }}">
 
-    <div class="card">
+    <div class="card reveal is-visible">
         <div class="card-header">
             <div>
                 <h2 class="card-title">{{ selected_course.code }}: {{ selected_course.name }} ({{ attendance_date }})</h2>

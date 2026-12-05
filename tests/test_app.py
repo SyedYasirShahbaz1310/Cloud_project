@@ -173,6 +173,22 @@ class CloudAttendanceTestCase(unittest.TestCase):
         self.assertEqual(compute_eligibility(1, 0, 3, 0)["label"], "Shortage")
         self.assertIsNone(compute_eligibility(0, 0, 0, 0)["percentage"])
 
+    def test_vercel_environment_detection(self) -> None:
+        old_vercel = os.environ.get("VERCEL")
+        try:
+            os.environ["VERCEL"] = "1"
+            vercel_app = create_app(
+                {"TESTING": True, "DATABASE": self.db_path, "SEED_DEMO": True}
+            )
+            res = vercel_app.test_client().get("/api/status")
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.get_json()["environment"]["platform"], "Vercel Serverless")
+        finally:
+            if old_vercel is None:
+                os.environ.pop("VERCEL", None)
+            else:
+                os.environ["VERCEL"] = old_vercel
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -71,14 +71,29 @@ def _is_valid_iso_date(value: str) -> bool:
 
 
 def _detect_environment() -> dict[str, str]:
-    """Identify whether the app is running on Render PaaS or locally."""
+    """Identify whether the app is running on Render, Vercel, or locally."""
     on_render = os.environ.get("RENDER", "").lower() == "true"
+    on_vercel = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+    if on_render:
+        plat = "Render PaaS"
+    elif on_vercel:
+        plat = "Vercel Serverless"
+    else:
+        plat = "Local Development"
+
     return {
-        "platform": "Render PaaS" if on_render else "Local Development",
-        "is_cloud": "true" if on_render else "false",
-        "service_name": os.environ.get("RENDER_SERVICE_NAME", "cloud-attendance-app"),
+        "platform": plat,
+        "is_cloud": "true" if (on_render or on_vercel) else "false",
+        "service_name": os.environ.get(
+            "RENDER_SERVICE_NAME",
+            os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", "cloud-attendance-app"),
+        ),
         "render_url": os.environ.get("RENDER_EXTERNAL_URL", ""),
-        "git_commit": os.environ.get("RENDER_GIT_COMMIT", "")[:7],
+        "git_commit": (
+            os.environ.get("RENDER_GIT_COMMIT")
+            or os.environ.get("VERCEL_GIT_COMMIT_SHA")
+            or ""
+        )[:7],
         "python_version": platform.python_version(),
         "flask_version": importlib.metadata.version("flask"),
     }
@@ -88,9 +103,13 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     """Create and configure the Flask application instance."""
     app = Flask(__name__, instance_relative_config=True)
 
-    default_db = os.environ.get(
-        "DATABASE_PATH", os.path.join(app.instance_path, "attendance.db")
+    is_vercel = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+    fallback_db = (
+        "/tmp/attendance.db"
+        if is_vercel
+        else os.path.join(app.instance_path, "attendance.db")
     )
+    default_db = os.environ.get("DATABASE_PATH", fallback_db)
     app.config.from_mapping(
         SECRET_KEY=os.environ.get(
             "SECRET_KEY", "dev-cloud-attendance-secret-key-change-in-prod"
@@ -106,6 +125,8 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
 
     def get_db() -> sqlite3.Connection:
         if "db" not in g:
+            if not os.path.exists(app.config["DATABASE"]):
+                init_db(app.config["DATABASE"], seed_demo=app.config["SEED_DEMO"])
             g.db = get_connection(app.config["DATABASE"])
         return g.db
 
@@ -876,5 +897,9 @@ app = create_app()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    is_prod = os.environ.get("FLASK_ENV") == "production" or os.environ.get("RENDER", "").lower() == "true"
+    is_prod = (
+        os.environ.get("FLASK_ENV") == "production"
+        or os.environ.get("RENDER", "").lower() == "true"
+        or bool(os.environ.get("VERCEL"))
+    )
     app.run(host="0.0.0.0", port=port, debug=not is_prod)

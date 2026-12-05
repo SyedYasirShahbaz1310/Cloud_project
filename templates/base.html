@@ -25,27 +25,43 @@
                 </span>
             </a>
 
-            <nav class="nav-pill-group" aria-label="Main Navigation">
-                <a href="{{ url_for('dashboard') }}"
-                   class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
-                <a href="{{ url_for('attendance') }}"
-                   class="nav-link {% if request.endpoint == 'attendance' %}active{% endif %}">Attendance</a>
-                <a href="{{ url_for('students_list') }}"
-                   class="nav-link {% if request.endpoint in ('students_list', 'student_detail') %}active{% endif %}">Students</a>
-                <a href="{{ url_for('courses_list') }}"
-                   class="nav-link {% if request.endpoint == 'courses_list' %}active{% endif %}">Courses</a>
-                <a href="{{ url_for('reports') }}"
-                   class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">Reports</a>
-                <a href="{{ url_for('cloud_info') }}"
-                   class="nav-link {% if request.endpoint == 'cloud_info' %}active{% endif %}">Cloud Monitor</a>
-            </nav>
+            <div class="nav-mobile-controls">
+                <a href="{{ url_for('attendance') }}" class="nav-cta nav-cta-mobile">+ Mark</a>
+                <button type="button"
+                        class="nav-toggle"
+                        id="nav-toggle"
+                        aria-controls="nav-menu"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation menu">
+                    <span class="nav-toggle-bar"></span>
+                    <span class="nav-toggle-bar"></span>
+                    <span class="nav-toggle-bar"></span>
+                </button>
+            </div>
 
-            <div class="nav-actions">
-                <span class="env-pill">
-                    <span class="env-dot" aria-hidden="true"></span>
-                    {{ cloud_env.platform }}
-                </span>
-                <a href="{{ url_for('attendance') }}" class="nav-cta">+ Mark Attendance</a>
+            <div class="nav-menu" id="nav-menu">
+                <nav class="nav-pill-group" aria-label="Main Navigation">
+                    <a href="{{ url_for('dashboard') }}"
+                       class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+                    <a href="{{ url_for('attendance') }}"
+                       class="nav-link {% if request.endpoint == 'attendance' %}active{% endif %}">Attendance</a>
+                    <a href="{{ url_for('students_list') }}"
+                       class="nav-link {% if request.endpoint in ('students_list', 'student_detail') %}active{% endif %}">Students</a>
+                    <a href="{{ url_for('courses_list') }}"
+                       class="nav-link {% if request.endpoint == 'courses_list' %}active{% endif %}">Courses</a>
+                    <a href="{{ url_for('reports') }}"
+                       class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">Reports</a>
+                    <a href="{{ url_for('cloud_info') }}"
+                       class="nav-link {% if request.endpoint == 'cloud_info' %}active{% endif %}">Cloud Monitor</a>
+                </nav>
+
+                <div class="nav-actions">
+                    <span class="env-pill">
+                        <span class="env-dot" aria-hidden="true"></span>
+                        {{ cloud_env.platform }}
+                    </span>
+                    <a href="{{ url_for('attendance') }}" class="nav-cta nav-cta-desktop">+ Mark Attendance</a>
+                </div>
             </div>
         </div>
     </header>

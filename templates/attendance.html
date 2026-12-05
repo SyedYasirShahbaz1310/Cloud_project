@@ -52,7 +52,7 @@
         </div>
 
         <div class="table-wrap">
-            <table>
+            <table class="attendance-table">
                 <thead>
                     <tr>
                         <th>Roll No</th>
@@ -67,12 +67,12 @@
                     {% set current_status = prev['status'] if prev else 'Present' %}
                     {% set current_remarks = prev['remarks'] if prev else '' %}
                     <tr>
-                        <td class="mono">{{ s.roll_no }}</td>
-                        <td>
+                        <td class="mono" data-label="Roll No">{{ s.roll_no }}</td>
+                        <td data-label="Student">
                             <a href="{{ url_for('student_detail', student_id=s.id) }}"><strong>{{ s.full_name }}</strong></a><br>
                             <span class="kpi-note">{{ s.semester }}</span>
                         </td>
-                        <td>
+                        <td data-label="Status">
                             <div class="status-group">
                                 {% for st in valid_statuses %}
                                 <span class="status-option">
@@ -86,7 +86,7 @@
                                 {% endfor %}
                             </div>
                         </td>
-                        <td>
+                        <td data-label="Remarks">
                             <input type="text"
                                    name="remarks_{{ s.id }}"
                                    value="{{ current_remarks }}"
@@ -98,7 +98,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="card-body" style="display:flex; justify-content:flex-end; border-top:1px solid var(--border);">
+        <div class="card-body form-footer-bar">
             <button type="submit" class="btn btn-success">Save Attendance Sheet</button>
         </div>
     </div>

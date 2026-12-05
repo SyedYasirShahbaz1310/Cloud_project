@@ -1,4 +1,4 @@
-/* Smooth animations, scroll-reveal observer, and interactive helpers */
+/* Smooth animations, responsive mobile drawer, scroll-reveal observer, and interactive helpers */
 
 function markAllStatus(targetStatus) {
     const radios = document.querySelectorAll('input[type="radio"][value="' + targetStatus + '"]');
@@ -33,7 +33,37 @@ async function runHealthProbe() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    // 1. Adaptive floating navbar shadow on scroll
+    // 1. Mobile navigation drawer toggle
+    const navToggle = document.getElementById("nav-toggle");
+    const navMenu = document.getElementById("nav-menu");
+    if (navToggle && navMenu) {
+        const closeMenu = () => {
+            navMenu.classList.remove("is-open");
+            navToggle.classList.remove("is-open");
+            navToggle.setAttribute("aria-expanded", "false");
+        };
+
+        navToggle.addEventListener("click", () => {
+            const willOpen = !navMenu.classList.contains("is-open");
+            navMenu.classList.toggle("is-open", willOpen);
+            navToggle.classList.toggle("is-open", willOpen);
+            navToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+
+        navMenu.querySelectorAll("a.nav-link").forEach((link) => {
+            link.addEventListener("click", closeMenu);
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeMenu();
+        });
+
+        window.addEventListener("resize", () => {
+            if (window.innerWidth > 900) closeMenu();
+        });
+    }
+
+    // 2. Adaptive floating navbar shadow on scroll
     const topbar = document.getElementById("topbar");
     if (topbar) {
         const updateNavbar = () => {
@@ -47,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.addEventListener("scroll", updateNavbar, { passive: true });
     }
 
-    // 2. Smooth scroll-reveal + animated progress bars & trend chart
+    // 3. Smooth scroll-reveal + animated progress bars & trend chart
     const revealTargets = document.querySelectorAll(".reveal");
     const activateElement = (el) => {
         el.classList.add("is-visible");
@@ -82,7 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // 3. Auto-dismiss non-error flash alerts
+    // 4. Auto-dismiss non-error flash alerts
     document.querySelectorAll(".alert[data-auto-dismiss='true']").forEach((el) => {
         setTimeout(() => {
             el.style.display = "none";

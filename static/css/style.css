@@ -47,6 +47,7 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -62,9 +63,9 @@ a:hover {
 
 .container {
     width: 100%;
-    max-width: 1240px;
+    max-width: 100%;
     margin: 0 auto;
-    padding: 0 24px;
+    padding: 0 clamp(16px, 2.2vw, 36px);
 }
 
 /* --------------------------------------------------------------------------
@@ -263,8 +264,8 @@ main.main-content {
 .hero-subtitle {
     margin: 0 0 26px;
     color: rgba(255, 255, 255, 0.82);
-    font-size: 1rem;
-    max-width: 540px;
+    font-size: 1.02rem;
+    max-width: 680px;
 }
 
 .hero-actions {
@@ -1242,7 +1243,7 @@ select:focus {
 }
 
 /* Responsive Adjustments */
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
     .topbar-inner {
         flex-wrap: wrap;
     }
